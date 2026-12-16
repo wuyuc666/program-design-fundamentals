@@ -1,236 +1,113 @@
-# 程序设计基础
+# 自习室计费单
 
-<p align="center">
-  <img src="https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white" alt="C++17">
-  <img src="https://img.shields.io/badge/tests-11%2F11%20passed-brightgreen" alt="11/11 tests passed">
-  <img src="https://img.shields.io/badge/VS%20Code-UTF--8-007ACC?logo=visualstudiocode&logoColor=white" alt="VS Code UTF-8">
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey" alt="Supported platforms">
-</p>
+姓名：________（请填写）  
+学号：________（请填写）
 
-> **C++17 课程项目 · 第六章「自习室计费单」**
->
-> 从一条使用记录出发，练习对象数组、按编号指针查找、批量统计、复制语义和
-> `std::vector` 的连续存储。所有功能均配有可自动检查的测试用例。
+## 功能
 
-作者：[@wuyuc666](https://github.com/wuyuc666)　·　课程：程序设计基础　·　语言标准：C++17
+本程序使用 C++17 实现校园自习室的计费与记录管理，沿用并完善了 `Time`、`StudySession` 两个类。
 
-## 项目简介
+- **时间**：`Time` 支持默认构造（00:00）和 `Time(hour, minute)` 构造，提供 `getHour()`、`getMinute()`、`minutes()`、`show()`；`08:10` 会换算为 490 分钟。
+- **记录**：`StudySession` 保存编号、姓名、座位类型、开始时间、结束时间、状态、时长和费用。
+  - 标准座 2 元 / 30 分钟，安静座 3 元 / 30 分钟；不足 30 分钟按一段计费。
+  - 新记录初始为“使用中”，时长为 0、费用为 0。
+  - 首次调用 `finish()` 时，仅当结束时间严格晚于开始时间才结算并返回 `true`；重复结算或时间不合法返回 `false`，原状态不变。
+  - 提供 `getId()`、`getName()`、`setName()`、`isFinished()`、`durationMinutes()`、`feeYuan()` 和 `show()`。
+- **对象数组**：`main.cpp` 用 `StudySession records[3]` 保存 101、202、303 三条演示记录，并显示全部记录、已结束数量和总费用。
+- **指针查找**：`StudySession* findById(StudySession* a, int n, int id)` 遍历数组前 `n` 个元素，匹配时返回 `&a[i]`，未找到返回 `nullptr`；演示中通过返回的指针调用 `p->finish(...)` 完成结算。
+- **批量统计**：`countFinished(const StudySession* a, int n)` 统计已结束数量，`totalFee(const StudySession* a, int n)` 累加费用；两者只读取记录，不修改数组。
+- **姓名空格**：姓名使用 `std::string` 保存，`"Chen Ming"` 这类带空格姓名可以完整读取和显示。
+- **Windows 中文显示**：Windows 下程序启动时会调用 `SetConsoleOutputCP(CP_UTF8)`，把控制台输出代码页切换为 UTF-8（65001），避免 VS Code 集成终端中中文乱码。
+- **自检**：程序内置任务书要求的 11 项必做测试，并附带拓展 A 的自动检查；任一检查失败时给出明确提示并返回非 0 退出码。
 
-本仓库保存「自习室计费单」项目的完整实现和设计说明。
+### 拓展 A：`vector<StudySession>`
 
-程序为校园自习室保存多条使用记录，能够：
+拓展源码位于 `extension_vector.cpp`。实现流程如下：
 
-- 按编号查找记录，并通过返回的地址完成结算；
-- 按标准座 / 安静座的规则计算时长和费用；
-- 显示全部记录，统计已结束数量、使用中数量和总费用；
-- 通过独立对象副本验证值拷贝行为；
-- 在拓展 A 中改用 `std::vector<StudySession>` 保存记录。
+1. 用 `vector<StudySession>` 保存前 3 条记录；
+2. 用 `push_back` 增加第 4 条记录（404 / 王同学）；
+3. 显示全部记录，并统计已结束数量和总费用；
+4. **第 4 条记录新增完成后再**调用 `findById` 查找，取得 `&records[3]`，通过指针完成结算。
 
-项目覆盖的第六章知识点包括：对象数组、字符串成员、指针与对象地址、
-`const` 只读统计函数、对象复制和 `vector::push_back` 后的指针失效问题。
+第 4 条记录初始未结束，加入后统计仍为“已结束 2 条、使用中 2 条、16 元”；通过指针按 11:00–12:05 结算后，安静座 65 分钟为 3 段、9 元，最终为“已结束 3 条、使用中 1 条、25 元”。
 
-## 功能特性
+> 说明：`vector` 的元素仍连续存放，`records.data()` 可以作为数组首地址传给接收指针的查找、统计函数。但 `push_back` 可能扩容并搬迁元素，扩容前取得的元素指针会失效，因此本拓展示范在最后一次 `push_back` 之后再查找取址。
 
-| 模块 | 实现内容 |
-|---|---|
-| `Time` | 默认构造为 00:00，支持 24 小时制构造、分钟换算和格式化显示 |
-| `StudySession` | 保存编号、姓名、座位类型、开始 / 结束时间、状态、时长和费用 |
-| 计费规则 | 标准座 2 元 / 30 分钟，安静座 3 元 / 30 分钟，不足 30 分钟按一段计费 |
-| 对象数组 | `StudySession records[3]` 保存 101、202、303 三条演示记录 |
-| 指针查找 | `findById()` 返回 `&a[i]`，未找到返回 `nullptr` |
-| 批量统计 | `countFinished()` 统计已结束数量，`totalFee()` 累加费用 |
-| 姓名空格 | 使用 `std::string`，`"Chen Ming"` 的空格被完整保留 |
-| 自检用例 | 11 项必做测试 + 拓展 A 自动检查 |
-| Windows 适配 | 启动时把控制台输出代码页切换为 UTF-8，避免中文乱码 |
-| VS Code | 内置 UTF-8 终端配置和多文件编译运行任务 |
+## 编译与运行
 
-### 计费规则
+所需文件位于同一目录：
 
-| 座位类型 | 每 30 分钟单价 | 计费规则 |
-|---|---:|---|
-| Standard 标准座 | 2 元 | 不足 30 分钟按一段计费 |
-| Quiet 安静座 | 3 元 | 总费用 = 段数 × 单价 |
-
-时间使用合法的 24 小时制数据，同一记录在当天结束。新记录的初始状态为
-“使用中”，时长和费用均为 0；首次 `finish()` 只有在结束时间晚于开始时间时
-才结算并返回 `true`，重复结算或时间不合法返回 `false` 且状态不变。
-
-## 快速开始
-
-### 环境要求
-
-- 支持 C++17 的编译器（Windows 推荐 MSYS2 UCRT64 / MinGW-w64）
-- 可选：VS Code 及 C/C++、Code Runner 扩展
-
-### 克隆仓库
-
-```bash
-git clone https://github.com/wuyuc666/program-design-fundamentals.git
-cd program-design-fundamentals
+```text
+main.cpp
+extension_vector.cpp
+studysession.h
+.vscode/                   # VS Code 运行与 UTF-8 配置（可选）
 ```
 
-### 命令行编译与运行
+使用支持 C++17 的编译器（无需额外第三方库）。在 Windows 的 MSYS2 UCRT64 / MinGW、Linux 或 macOS 终端中执行：
 
 ```bash
 # Windows
-g++ -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 \
-    -Wall -Wextra -Wpedantic -O2 main.cpp extension_vector.cpp -o study_room.exe
+g++ -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -Wall -Wextra -Wpedantic -O2 main.cpp extension_vector.cpp -o study_room.exe
 .\study_room.exe
 
 # Linux / macOS
-g++ -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 \
-    -Wall -Wextra -Wpedantic -O2 main.cpp extension_vector.cpp -o study_room
+g++ -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -Wall -Wextra -Wpedantic -O2 main.cpp extension_vector.cpp -o study_room
 ./study_room
 ```
 
-程序不需要任何第三方库。运行后会打印 11 项必做测试、拓展 A 演示和汇总，
-全部通过时退出码为 0。
+本机使用 `g++ 16.2.0`，以 `-finput-charset=UTF-8 -fexec-charset=UTF-8 -Wall -Wextra -Wpedantic -Werror` 编译通过，无警告。
 
-### VS Code 一键运行
+如果 Windows 终端内中文显示乱码，可先执行 `chcp 65001` 再运行程序。
 
-用 VS Code 打开本仓库作为工作区，然后按 `Ctrl+Shift+B`，执行默认任务：
-
-```text
-自习室计费单：编译并运行（UTF-8）
-```
-
-也可以在命令面板执行 `Tasks: Run Task` 后选择同名任务。任务会同时编译
-`main.cpp` 和 `extension_vector.cpp`。
-
-仓库内的 VS Code 配置：
-
-- `.vscode/settings.json`：源文件按 UTF-8 打开；默认集成终端使用会执行
-  `chcp 65001` 的 PowerShell UTF-8 配置；
-- `.vscode/tasks.json`：提供“编译”和“编译并运行（UTF-8）”两个任务；
-- `main.cpp` 启动时调用 `SetConsoleOutputCP(CP_UTF8)`，使程序在 Windows
-  控制台和 VS Code 集成终端中都能正确显示中文。
-
-> 如果仍然显示乱码，请先关闭旧终端并重新运行任务；确认 VS Code 右下角
-> 文件编码为 `UTF-8`。修改代码后必须重新编译，旧的可执行文件不会自动更新。
-
-## 项目结构
+程序运行后会依次打印测试 1–11、拓展 A 演示和汇总；全部通过时末尾显示：
 
 ```text
-.
-├── main.cpp                  # 数组函数、程序入口和 11 项自检
-├── studysession.h            # Time、SeatType、StudySession 声明
-├── extension_vector.cpp      # 拓展 A：vector<StudySession>
-├── design.pdf                # 1 页设计说明：指针关系图 + 四个问题回答
-├── assets/
-│   └── design-preview.png    # README 中使用的设计页预览
-├── .vscode/
-│   ├── settings.json         # UTF-8 终端与文件编码
-│   └── tasks.json            # 编译 / 编译并运行任务
-├── .gitignore
-├── .gitattributes
-└── README.md
-```
-
-## 演示数据与测试结果
-
-### 演示数据
-
-| 编号 | 姓名 | 座位 | 起止时间 | 结果 |
-|---:|---|---|---|---|
-| 101 | 张同学 | 标准座 | 08:10 – 09:05 | 55 分钟 / 4 元 / 已结束 |
-| 202 | 李同学 | 安静座 | 09:00 – 10:31 | 91 分钟 / 12 元 / 已结束 |
-| 303 | Chen Ming | 标准座 | 10:00 开始 | 使用中 / 0 元 |
-
-汇总：**已结束 2 条、使用中 1 条、总费用 16 元**。
-
-### 必做测试
-
-| # | 场景 | 实际结果 |
-|---:|---|---|
-| 1 | 默认 `Time`、`Time(8, 10)` | 00:00 / 0 分钟；08:10 / 490 分钟 |
-| 2 | 新记录尚未结束 | `isFinished=false`，时长 0，费用 0 |
-| 3 | 标准座 55 分钟、安静座 91 分钟 | 4 元；12 元 |
-| 4 | 标准座 30 分钟、31 分钟 | 2 元；4 元 |
-| 5 | 结束时间等于或早于开始时间 | 两次 `false`；合法结束返回 `true` |
-| 6 | 再次结束已完成记录 | 返回 `false`，结束时间和费用不变 |
-| 7 | 查找数组首、末、缺失编号 | 101 → `&records[0]`；303 → `&records[2]`；999 → `nullptr` |
-| 8 | 通过 101 号记录的指针结算 | `records[0]` 变为已结束、55 分钟、4 元；其余记录不变 |
-| 9 | 显示全部记录、批量统计、`n=0` | 已结束 2 条、使用中 1 条、16 元；`n=0` 时为 0 |
-| 10 | 复制未结束的 101 为 `backup` | 原记录 55 分钟 / 4 元，`backup` 30 分钟 / 2 元，合计仍为 16 元 |
-| 11 | 姓名为 `Chen Ming` | 空格保留，姓名长度为 9 |
-
-**运行结果：必做测试 11 / 11 通过，拓展 A 通过，退出码 0。**
-
-测试输出末尾示例：
-
-```text
-================ 测试汇总 ================
 必做测试：11 / 11 通过
 拓展 A（vector）：通过
 全部自检通过。
 ```
 
-## 设计说明
+## VS Code 运行（中文不乱码）
 
-项目的设计页同时提供 PDF 和 README 预览：
+1. 用 VS Code 打开本目录（含 `main.cpp` 的 `自习室第六章_提交` 文件夹）作为工作区，不要只打开单个源文件。
+2. 按 `Ctrl+Shift+B` 运行默认任务“自习室计费单：编译并运行（UTF-8）”；也可以在命令面板执行 `Tasks: Run Task` 后选择同名任务。
+3. 项目已做三处适配：
+   - `main.cpp`：Windows 下启动时调用 `SetConsoleOutputCP(CP_UTF8)`，把控制台输出代码页切到 65001。
+   - `.vscode/settings.json`：源文件按 UTF-8 打开；默认集成终端使用会执行 `chcp 65001` 的 `PowerShell (UTF-8)` 配置；Code Runner 在终端中运行。
+   - `.vscode/tasks.json`：同时编译 `main.cpp` 和 `extension_vector.cpp`，并显式指定 `-finput-charset=UTF-8 -fexec-charset=UTF-8`。
+4. **修改后必须重新编译**；此前生成的 `study_room.exe` 不含新的控制台编码设置。
+5. 如果仍有乱码：关闭旧终端后重新运行任务，确认 VS Code 右下角显示 `UTF-8`；也可在集成终端手动执行 `chcp 65001` 后再运行程序。
 
-- [design.pdf](design.pdf)（1 页 A4）
-- [设计页预览](assets/design-preview.png)
+> 注意：Code Runner / C/C++ 扩展直接点“运行单个文件”时可能只编译当前 `.cpp`。本项目包含两个源文件，优先使用上面的多文件任务；若沿用原有运行方式，请确认编译命令同时包含 `main.cpp` 和 `extension_vector.cpp`。
 
-![设计说明预览](assets/design-preview.png)
+## 测试结果摘要
 
-设计页画出了 `records[0..2]`、`p` 和 `backup` 的关系。四个核心问题的回答如下：
+本次实际运行结果：
 
-1. **`findById` 返回的地址属于哪个对象？** 属于匹配的数组元素本身，返回
-   `&a[i]`；演示数据中 101 对应 `&records[0]`，不是指针变量 `p` 的地址。
-2. **`p->finish` 为什么会改变数组元素？** `p` 保存 `records[0]` 的地址，
-   `p->finish(...)` 等价于 `(*p).finish(...)`，直接调用数组元素的成员函数。
-3. **`backup` 与指针 `p` 分别复制了什么？** `backup` 是独立对象（值拷贝），
-   复制全部成员；`p` 只复制一个地址值，仍然指向原对象。
-4. **姓名中的空格怎样保存？** `std::string` 原样保存空格；输入时应使用
-   `getline` 而不是 `cin >>`。本程序直接用字符串字面量构造和赋值。
+| 测试 | 覆盖内容 | 实际结果 |
+|---|---|---|
+| 1 | 默认 `Time`、`Time(8,10)` | 00:00 / 0 分钟；08:10 / 490 分钟 |
+| 2 | 新记录尚未结束 | `isFinished=false`，时长 0，费用 0 |
+| 3 | 标准座 55 分钟、安静座 91 分钟 | 4 元、12 元 |
+| 4 | 标准座 30 分钟、31 分钟 | 2 元、4 元 |
+| 5 | 结束时间等于或早于开始时间 | 两次 `false`；随后合法结束返回 `true` |
+| 6 | 再次结束已完成记录 | 返回 `false`；结束时间 09:05、费用 4 元不变 |
+| 7 | 查找数组首、末、缺失编号 | 101、303 返回对应元素地址；999 返回 `nullptr` |
+| 8 | 通过 101 的指针结算 | `p->finish(9:05)` 后 `records[0]` 为已结束、55 分钟、4 元；其余记录不变 |
+| 9 | 显示全部记录并汇总、`n=0` | 显示 3 条记录：已结束 2 条、使用中 1 条、总费用 16 元；`n=0` 时两项均为 0 |
+| 10 | 复制未结束的 101 为 `backup` | 原记录 55 分钟 / 4 元；`backup` 30 分钟 / 2 元；原数组汇总仍为 16 元 |
+| 11 | 姓名 `Chen Ming` | 空格保留，完整姓名长度为 9 |
 
-## 拓展 A：vector
+- **必做测试：11 / 11 通过。**
+- **拓展 A（vector）：通过。**
+- **设计说明：** `design.pdf` 为 1 页 A4，包含 `records[0..2]`、指针 `p`、独立对象 `backup` 的关系图和四个设计问题的回答。
 
-拓展代码位于 `extension_vector.cpp`，使用 `std::vector<StudySession>` 保存记录：
+## 拓展方向
 
-1. `push_back` 加入第 4 条记录（404 / 王同学）；
-2. 显示全部记录并统计；
-3. 新增完成后再调用 `findById`，取得 `&records[3]`；
-4. 通过指针结算：11:00 – 12:05，安静座 65 分钟，费用 9 元。
-
-最终统计为 **已结束 3 条、使用中 1 条、总费用 25 元**。
-
-这里保留了一个重要的工程细节：`vector` 的元素在连续缓冲区中存放，
-`records.data()` 可以作为数组首地址；但 `push_back` 可能重新分配缓冲区，
-扩容前取得的元素指针会失效。因此指针必须在最后一次新增之后再查找取得。
-
-## 进一步思考
-
-- 数组名与指针变量都包含地址，但数组元素本身才是对象；指针不会复制对象内容。
-- `const StudySession*` 让统计函数在编译期只能读取记录，表达“不修改”的意图。
-- 对象赋值 / 复制构造会复制成员，之后对 `backup` 的结算不会影响原数组元素。
-- `vector` 的顺序容器接口与裸数组可以互通：查找和统计函数接收首地址与长度。
-
-## 常见问题
-
-**运行后中文显示为乱码？**
-
-请使用仓库提供的 VS Code 任务运行；Windows 下程序会自动把控制台代码页切换到
-UTF-8。如果从旧终端手动运行，可先执行 `chcp 65001` 再启动程序。
-
-**Code Runner 点击 Run Code 编译失败？**
-
-本项目有两个 `.cpp` 源文件，Code Runner 默认命令可能只编译当前文件。请使用
-`Ctrl+Shift+B` 调用项目自带的多文件任务，或手动同时编译 `main.cpp` 和
-`extension_vector.cpp`。
-
-**为什么不是单文件程序？**
-
-类接口、主程序和拓展实现分开放置，便于观察“基础实现”和“vector 拓展”的差异，
-也让编译命令明确包含两个源文件。
+选择 **A：`vector<StudySession>`**。将记录容器改为 `std::vector<StudySession>`，使用 `push_back` 增加第 4 条记录后再显示和统计，新增完成后再查找并取得元素地址，完整演示了顺序容器的连续存储与指针取址时机。
 
 ## GitHub
 
-- 仓库地址：<https://github.com/wuyuc666/program-design-fundamentals>
-- 本次作业提交：`595b147`（[查看提交](https://github.com/wuyuc666/program-design-fundamentals/commit/595b147bb59c15049659e06c1555d3f4d962fc28)）
-- 后续提交记录：[Commits](https://github.com/wuyuc666/program-design-fundamentals/commits/main)
-- 作者主页：<https://github.com/wuyuc666>
-
-> 仓库名按 GitHub 的 ASCII 命名限制使用 `program-design-fundamentals`，
-> 中文课程名称为「程序设计基础」。
+仓库地址：https://github.com/wuyuc666/program-design-fundamentals  
+本次提交：595b147（[查看提交](https://github.com/wuyuc666/program-design-fundamentals/commit/595b147bb59c15049659e06c1555d3f4d962fc28)）
