@@ -1,0 +1,60 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "自习室计费单：编译",
+      "type": "process",
+      "command": "g++",
+      "args": [
+        "-std=c++17",
+        "-finput-charset=UTF-8",
+        "-fexec-charset=UTF-8",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-O2",
+        "main.cpp",
+        "extension_vector.cpp",
+        "-o",
+        "study_room.exe"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "自习室计费单：编译并运行（UTF-8）",
+      "type": "shell",
+      "command": "chcp 65001 > $null; g++ -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -Wall -Wextra -Wpedantic -O2 main.cpp extension_vector.cpp -o study_room.exe; if ($LASTEXITCODE -eq 0) { & '.\\study_room.exe' }",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+          "executable": "powershell.exe",
+          "args": [
+            "-NoProfile",
+            "-Command"
+          ]
+        }
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
+    }
+  ]
+}
