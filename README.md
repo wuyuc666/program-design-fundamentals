@@ -228,7 +228,8 @@ UTF-8。如果从旧终端手动运行，可先执行 `chcp 65001` 再启动程�
 ## GitHub
 
 - 仓库地址：<https://github.com/wuyuc666/program-design-fundamentals>
-- 本次提交记录：[Commits](https://github.com/wuyuc666/program-design-fundamentals/commits/main)
+- 本次作业提交：`595b147`（[查看提交](https://github.com/wuyuc666/program-design-fundamentals/commit/595b147bb59c15049659e06c1555d3f4d962fc28)）
+- 后续提交记录：[Commits](https://github.com/wuyuc666/program-design-fundamentals/commits/main)
 - 作者主页：<https://github.com/wuyuc666>
 
 > 仓库名按 GitHub 的 ASCII 命名限制使用 `program-design-fundamentals`，
