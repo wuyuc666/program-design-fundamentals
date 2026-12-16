@@ -41,7 +41,6 @@
 main.cpp
 extension_vector.cpp
 studysession.h
-.vscode/                   # VS Code 运行与 UTF-8 配置（可选）
 ```
 
 使用支持 C++17 的编译器（无需额外第三方库）。在 Windows 的 MSYS2 UCRT64 / MinGW、Linux 或 macOS 终端中执行：
@@ -67,19 +66,6 @@ g++ -std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -Wall -Wextra -Wpedant
 拓展 A（vector）：通过
 全部自检通过。
 ```
-
-## VS Code 运行（中文不乱码）
-
-1. 用 VS Code 打开本目录（含 `main.cpp` 的 `自习室第六章_提交` 文件夹）作为工作区，不要只打开单个源文件。
-2. 按 `Ctrl+Shift+B` 运行默认任务“自习室计费单：编译并运行（UTF-8）”；也可以在命令面板执行 `Tasks: Run Task` 后选择同名任务。
-3. 项目已做三处适配：
-   - `main.cpp`：Windows 下启动时调用 `SetConsoleOutputCP(CP_UTF8)`，把控制台输出代码页切到 65001。
-   - `.vscode/settings.json`：源文件按 UTF-8 打开；默认集成终端使用会执行 `chcp 65001` 的 `PowerShell (UTF-8)` 配置；Code Runner 在终端中运行。
-   - `.vscode/tasks.json`：同时编译 `main.cpp` 和 `extension_vector.cpp`，并显式指定 `-finput-charset=UTF-8 -fexec-charset=UTF-8`。
-4. **修改后必须重新编译**；此前生成的 `study_room.exe` 不含新的控制台编码设置。
-5. 如果仍有乱码：关闭旧终端后重新运行任务，确认 VS Code 右下角显示 `UTF-8`；也可在集成终端手动执行 `chcp 65001` 后再运行程序。
-
-> 注意：Code Runner / C/C++ 扩展直接点“运行单个文件”时可能只编译当前 `.cpp`。本项目包含两个源文件，优先使用上面的多文件任务；若沿用原有运行方式，请确认编译命令同时包含 `main.cpp` 和 `extension_vector.cpp`。
 
 ## 测试结果摘要
 
